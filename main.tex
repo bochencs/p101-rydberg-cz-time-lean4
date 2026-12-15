@@ -1,0 +1,150 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\newtheorem{theorem}{Theorem}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Om}{\Omega_{\max}}
+\newcommand{\Rea}{\operatorname{Re}}
+\title{A verified global time bound for the blockaded Rydberg CZ gate}
+\author{Physics Commons Frontier Problem 101}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The half-time separator of accepted solution \#905 excludes the closed time
+interval ending at $38/5$ in units of inverse maximum Rabi frequency. We
+formalize this result in Lean using the same integer cubic data and square
+factors, but a uniform error allowance and a reflected verification function.
+The proof does not restrict the pulse to a parametrized family.
+\end{abstract}
+
+\section{Physical clock and target}
+Write $z=(a,b,c,d)$ for two pairs of ground and bright amplitudes. The
+inactive sector stays fixed. The two single-active sectors have the same
+dynamics and initial state. In the double sector the bright state is
+$(|r1\rangle+|1r\rangle)/\sqrt2$; perfect blockade removes $|rr\rangle$.
+Absorb the factor $-i$ into the shared drive $u$. For a pair $(g,e)$ with
+coupling $q$, put
+\[
+ f_q(u,\delta;g,e)=(-q\bar u e/2,\; q u g/2-i\delta e),\qquad
+ f=(f_1,f_{\sqrt2}).
+\]
+Here $\delta$ is a common real detuning. The control bound is $|u|\le\Om$.
+The single-atom off-diagonal Hamiltonian entry has modulus $|u|/2$.
+
+\begin{theorem}[\texttt{P101.Gate.time\_gt}]
+Suppose $T\ge0$, the amplitudes are absolutely continuous on $[0,T]$,
+and the control bound and $\dot z=f(u,\delta;z)$ hold almost everywhere.
+If $z(0)=(1,0,1,0)$ and $z(T)=(p,0,-p^2,0)$ with $|p|=1$, then
+$T\Om>38/5$.
+\end{theorem}
+
+The minus sign is the CZ phase after removing the common single-sector
+phase. Differentiating $|g|^2+|e|^2$ almost everywhere gives zero, so both
+pairs stay on their unit spheres. The endpoints rule out $T=0$.
+Suppose $T\Om\le 2H$, with $H=19/5$. Use the clock $h=\alpha t$,
+$\alpha=2H/T>0$. Then $|u/\alpha|\le1$, and
+$f(u,\delta;z)=\alpha f(u/\alpha,\delta/\alpha;z)$. This argument includes
+zero drive bound without dividing by it. It is a clock change, not a pulse
+symmetry or a smoothness assumption.
+
+\section{Verification and reflection}
+On a closed clock cell use a $C^1$ function $W(h,z)$ with
+\[
+ D W(h,z)[1,f(v,\eta;z)]\le 0
+ \qquad (|v|\le1,\;\eta\in\R).
+\]
+The composite with the clock and trajectory is absolutely continuous:
+the smooth function is Lipschitz on the compact image. The chain rule
+and the fundamental theorem for absolutely continuous functions imply
+nonincrease. Adjacent cells share their endpoint functions. The inductive
+predicate \texttt{Mesh} composes these inequalities at the intermediate
+clock values, with no derivative required at a knot.
+
+Let $J(a,b,c,d)=(a,b,-c,-d)$. Put $B=4\cdot10^{20}$ and let $C$ denote
+the unscaled storage polynomial. On the first half take $W=-C-Bh$.
+On the second half use
+\[
+ \widetilde W(h,z)=-W(2H-h,Jz)-2BH.
+\]
+The identity $f(-v,-\eta;Jz)=-J f(v,\eta;z)$ preserves the verification
+inequality. The terminal storage is odd under $J$, so the halves agree.
+With $z_0=z(0)$ and $z_p=z(T)$ the endpoint checks give
+\[
+ C(0,z_0)=C(0,Jz_p)=I=2889782554714926219264.
+\]
+Consequently $\widetilde W(2H,z_p)-W(0,z_0)=2(I-BH)>0$, contradicting
+nonincrease. It remains to justify the cell inequalities and endpoint checks.
+
+\section{Cubic and phase reductions}
+The integer knots $g_i$ have denominator $D=10^{14}$, with $g_0=0$ and
+$g_{60}=DH$. On cell $i$ write $w=g_{i+1}-g_i>0$, $s=(Dh-g_i)/w$ and
+\[
+ C(h,z)=\sum_{j=0}^3 \binom{3}{j}s^j(1-s)^{3-j}C_j(z),\qquad
+ C_j(z)=\sum_{k=1}^{23}v_{3i+j,k}\Rea m_k(z).
+\]
+Rows $3i+3$ and $3(i+1)$ coincide. Words in Lean use the order
+$(a,c,b,d,\bar a,\bar c,\bar b,\bar d)$, a permutation of the order in
+\#905. Conjugation toggles the upper index bit. Each storage word has
+zero signed sector charge (weights $1,2,1,2$) and zero signed bright
+charge (weights $0,0,1,1$). Thus common bright rotation leaves storage
+unchanged and the phases at $Jz_p$ cancel. At $z_0$ only words without
+bright factors contribute. Every nonzero terminal coefficient has an odd
+number of double-sector factors, including conjugates.
+
+For unit real drive and zero detuning let $L$ be the state derivative.
+After degree elevation the four cubic Bernstein coefficients of
+$2w(\partial_h+L)C$ are
+\[
+ A_j=2D\{j(C_j-C_{j-1})+(3-j)(C_{j+1}-C_j)\}+2w LC_j,
+\]
+where zero multipliers omit nonexistent neighbors. The four weights are
+nonnegative on $[0,1]$ and sum to one. Hence $A_j\ge-2wB$ for every
+node suffices. Bright rotation transports the unit real drive inequality
+to each unit complex drive. Differentiating the same invariance along a
+phase circle kills the detuning term. Affinity in the two real control
+components extends the bound to the disk by taking opposite unit drives.
+
+\section{Integer checks}
+Let $R=10^{18}$ and $l=1414213562373095048$. Squaring rational bounds
+proves $l\le R\sqrt2\le l+1$. For $n=l,l+1$ replace the second coupling
+by $n/R$. In $2R L_n$ the product rule replaces each factor by its partner
+with multiplier $-R,-n,R,n$, respectively, also on conjugate factors.
+The exact velocity lies on the segment between these velocities. Thus
+both endpoint bounds imply the desired one by linearity of the differential.
+
+Each node has six integer Gram blocks. For the real or imaginary block
+append conjugate words and append the original or negated columns of the
+factor. This gives $\|Fm\pm\overline{Fm}\|^2$. For an ordinary complex
+block stack the factor twice. Their sum $G$ equals twice the sum of squares
+in \#905. The kernel proves nonnegativity by expanding squared norms, with
+off-diagonal pairs counted twice.
+
+Replace $a\bar a,c\bar c$ by $1-b\bar b,1-d\bar d$, respectively, and
+identify conjugate words inside real parts. Four recursive levels suffice;
+the inherited normalization multiplies all coefficients by $K=441^4$.
+The routing proof checks a permutation of the expanded terms, not the
+linear independence of the 83 dictionary words. For each endpoint the
+checked residual is
+\[
+ K(R A_{j,n}-RwG)=\sum_k r_k\Rea m_k,\qquad
+ \sum_k |r_k|\le 2KRwB.
+\]
+Every word has modulus at most one on the product of spheres. Hence
+$A_{j,n}\ge-2wB$ as required. Dividing by the original storage scale gives
+the strictly positive half-time margin
+\[
+ (I-BH)/10^{24}=1369782554714926219264/10^{24}.
+\]
+This is a weaker margin than the integrated residual in \#905, with the
+same excluded time interval.
+
+\paragraph{Provenance.} Accepted Frontier Problem 101 solution \#905,
+\emph{A half-time polynomial separator for the Rydberg CZ gate}, supplies
+the separator, mesh and integer factors. The formalization adapts the
+transport, polynomial and sharded Gram proof infrastructure of accepted
+Frontier Problem 73 solution \#944. The gate and certificate here are for
+two atoms and elapsed time, not three-atom exposure.
+\end{document}
